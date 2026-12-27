@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vert et Or Score Tracker — SSJ</title>
+    <!-- PWA / Native App Metadata -->
+    <meta name="theme-color" content="#004d26">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Vert et Or">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23004d26' stroke='%23d4af37' stroke-width='6'/%3E%3Ctext x='50' y='62' font-family='Arial,sans-serif' font-size='38' font-weight='900' fill='%23d4af37' text-anchor='middle'%3EV%26O%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23004d26' stroke='%23d4af37' stroke-width='6'/%3E%3Ctext x='50' y='62' font-family='Arial,sans-serif' font-size='38' font-weight='900' fill='%23d4af37' text-anchor='middle'%3EV%26O%3C/text%3E%3C/svg%3E">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --green-deep: #004d26;
+            --green-mid: #0a361e;
+            --obsidian: #090d0b;
+            --glass-bg: rgba(15, 25, 20, 0.72);
+            --glass-bg-hover: rgba(20, 34, 26, 0.86);
+            --gold: #d4af37;
+            --gold-bright: #f0cf65;
+            --gold-dim: rgba(212, 175, 55, 0.25);
+            --border-subtle: rgba(212, 175, 55, 0.22);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --win: #22c55e;
+            --win-bg: rgba(34, 197, 94, 0.16);
+            --loss: #ef4444;
+            --loss-bg: rgba(239, 68, 68, 0.16);
+            --tie: #eab308;
+            --tie-bg: rgba(234, 179, 8, 0.16);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        html, body {
+            min-height: 100vh;
+            width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(160deg, #004d26 0%, #062b17 38%, #0c1712 72%, #090d0b 100%) fixed;
+            background-color: #090d0b;
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 16px 64px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--green-deep), #041d10);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid var(--gold);
+            color: var(--gold-bright);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #b99324);
+            color: #07120c;
+            border: 1px solid var(--gold-bright);
+        }
+        .btn-gold:hover { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+        .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+        /* Tabs */
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: rgba(15, 25, 20, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover { color: #fff; border-color: rgba(212, 175, 55, 0.4); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 77, 38, 0.92), rgba(10, 30, 19, 0.95));
+            border-color: var(--gold);
+            color: var(--gold-bright);
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .stat-card { padding: 16px; text-align: center; }
+        .stat-value { font-size: 28px; font-weight: 900; color: var(--gold-bright); line-height: 1.1; }
+        .stat-value.win { color: var(--win); }
+        .stat-value.loss { color: var(--loss); }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        /* Filters */
+        .filters-panel {
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-input, .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: rgba(5, 10, 7, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .search-input:focus, .form-control:focus { border-color: var(--gold); }
+
+        .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .filter-row-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-right: 4px;
+            min-width: 64px;
+        }
+
+        .pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            transition: all 0.12s ease;
+        }
+        .pill:hover { border-color: rgba(212, 175, 55, 0.5); color: #fff; }
+        .pill.active { background: var(--gold); border-color: var(--gold); color: #07120c; font-weight: 800; }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+        }
+
+        .game-card {
+            padding: 18px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .game-card:hover {
+            transform: translateY(-2px);
+            background: var(--glass-bg-hover);
+            border-color: rgba(212, 175, 55, 0.55);
+        }
+
+        .game-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+        .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .badge-sport { background: rgba(0, 77, 38, 0.85); border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-bright); }
+        .badge-cat { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; }
+        .badge-win { background: var(--win-bg); color: var(--win); border: 1px solid rgba(34, 197, 94, 0.35); }
+        .badge-loss { background: var(--loss-bg); color: var(--loss); border: 1px solid rgba(239, 68, 68, 0.35); }
+        .badge-tie { background: var(--tie-bg); color: var(--tie); border: 1px solid rgba(234, 179, 8, 0.35); }
+
+        .game-date { font-size: 12px; color: var(--text-muted); }
+
+        .scoreboard-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(4, 9, 6, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .team-side { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+        .team-side.right { text-align: right; align-items: flex-end; }
+        .team-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .team-name.ssj { color: var(--gold-bright); }
+        .score-center { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 900; flex-shrink: 0; }
+        .score-dash { color: var(--text-muted); font-size: 16px; }
+
+        .scorers-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 10px;
+        }
+
+        .avatar-stack { display: flex; align-items: center; }
+        .avatar-stack .avatar { margin-left: -8px; border: 2px solid #0b140f; }
+        .avatar-stack .avatar:first-child { margin-left: 0; }
+        .scorers-count-text { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Avatars */
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--green-deep), #14532d);
+            border: 2px solid var(--gold);
+            color: var(--gold-bright);
+            font-weight: 800;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar-lg { width: 56px; height: 56px; font-size: 18px; }
+        .avatar-sm { width: 28px; height: 28px; font-size: 10px; }
+
+        /* Toolbar & Leaderboard */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .toolbar select { min-width: 150px; }
+
+        .leaderboard-list { display: flex; flex-direction: column; gap: 10px; }
+        .leader-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 25, 20, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .leader-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .rank-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .rank-1 { background: rgba(212, 175, 55, 0.25); color: var(--gold-bright); border: 1px solid var(--gold); }
+        .rank-2 { background: rgba(203, 213, 225, 0.2); color: #f1f5f9; border: 1px solid #cbd5e1; }
+        .rank-3 { background: rgba(180, 83, 9, 0.25); color: #fdba74; border: 1px solid #d97706; }
+
+        .leader-name { font-weight: 800; font-size: 15px; color: #fff; }
+        .leader-meta { font-size: 12px; color: var(--text-muted); }
+        .leader-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+        .stat-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(0, 77, 38, 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            color: #e2e8f0;
+        }
+        .stat-chip.total { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); color: var(--gold-bright); }
+
+        /* Roster */
+        .roster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+        .player-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .player-card-head { display: flex; align-items: center; gap: 12px; }
+        .player-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .empty-state { padding: 40px 20px; text-align: center; color: var(--text-muted); }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            background: linear-gradient(165deg, #0d2116 0%, #0a120e 100%);
+            border: 1px solid var(--gold-dim);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 16px;
+        }
+        .modal-title { font-size: 18px; font-weight: 800; color: var(--gold-bright); }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+
+        .scorer-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+        .scorer-row {
+            display: grid;
+            grid-template-columns: 42px 1.4fr 1.2fr 0.8fr auto;
+            gap: 8px;
+            align-items: center;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .photo-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-btn-cam {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #07120c;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .detail-log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 8px;
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0d2417;
+            border: 1px solid var(--gold);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 2000;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 720px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .scorer-row { grid-template-columns: 42px 1fr auto; }
+            .scorer-row .sr-detail { grid-column: 1 / 3; }
+            .scorer-row .sr-time { grid-column: 3 / 4; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="glass-card header">
+            <div class="brand">
+                <div class="brand-logo">V&amp;O</div>
+                <div>
+                    <div class="brand-title">
+                        VERT ET OR
+                        <span class="brand-badge">RSEQ Verified • 2026-2027</span>
+                    </div>
+                    <div class="brand-sub">Séminaire Saint-Joseph • Games, Scores &amp; Scorers</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="btn-install-app" type="button">📲 Install App</button>
+                <button class="btn btn-gold" id="btn-open-add-game" type="button">+ Add Game</button>
+                <button class="btn btn-outline" id="btn-export-json" type="button">Export JSON</button>
+                <label class="btn btn-outline" for="input-import-json" style="cursor:pointer;">Import JSON</label>
+                <input type="file" id="input-import-json" accept="application/json" class="hidden">
+            </div>
+        </header>
+
+        <nav class="tabs-bar" aria-label="Main Navigation">
+            <button class="tab-btn active" data-tab="scoreboard" type="button">Scoreboard</button>
+            <button class="tab-btn" data-tab="leaderboard" type="button">Top Scorers</button>
+            <button class="tab-btn" data-tab="players" type="button">Players &amp; Photos</button>
+        </nav>
+
+        <!-- TAB 1: SCOREBOARD -->
+        <section id="tab-scoreboard" class="tab-panel active">
+            <div class="stats-grid">
+                <div class="glass-card stat-card">
+                    <div class="stat-value" id="stat-total-games">0</div>
+                    <div class="stat-label">Total Games</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-value win" id="stat-wins">0</div>
+                    <div class="stat-label">Wins</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-value loss" id="stat-losses">0</div>
+                    <div class="stat-label">Losses</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-value" id="stat-points">0</div>
+                    <div class="stat-label">Points / Goals</div>
+                </div>
+            </div>
+
+            <div class="glass-card filters-panel">
+                <input type="text" id="search-input" class="search-input" placeholder="Search by opponent, team, or scorer name...">
+                <div class="filter-row" id="filter-sport"><span class="filter-row-label">Sport</span></div>
+                <div class="filter-row" id="filter-result"><span class="filter-row-label">Result</span></div>
+                <div class="filter-row" id="filter-category"><span class="filter-row-label">Category</span></div>
+            </div>
+
+            <div class="games-grid" id="games-grid"></div>
+        </section>
+
+        <!-- TAB 2: TOP SCORERS -->
+        <section id="tab-leaderboard" class="tab-panel">
+            <div class="glass-card toolbar">
+                <div class="toolbar-group">
+                    <label for="lb-sport" class="form-label">Sport</label>
+                    <select id="lb-sport" class="form-control"></select>
+                    <label for="lb-category" class="form-label">Category</label>
+                    <select id="lb-category" class="form-control"></select>
+                </div>
+                <div class="brand-sub" id="lb-count">0 players ranked</div>
+            </div>
+            <div class="leaderboard-list" id="leaderboard-list"></div>
+        </section>
+
+        <!-- TAB 3: PLAYERS & PHOTOS -->
+        <section id="tab-players" class="tab-panel">
+            <div class="glass-card toolbar">
+                <div class="toolbar-group" style="flex:1; min-width:200px;">
+                    <input type="text" id="player-search" class="search-input" placeholder="Search roster...">
+                </div>
+                <button class="btn btn-gold" id="btn-open-add-player" type="button">+ Add Player</button>
+            </div>
+            <div class="roster-grid" id="roster-grid"></div>
+        </section>
+    </div>
+
+    <!-- MODAL: GAME DETAILS -->
+    <div class="modal-overlay" id="modal-detail">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="detail-title">Game Details</div>
+                    <div class="brand-sub" id="detail-subtitle"></div>
+                </div>
+                <button class="btn btn-outline btn-sm" data-close-modal="modal-detail" type="button">✕ Close</button>
+            </div>
+            <div id="detail-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="btn-detail-delete" type="button">Delete Game</button>
+                <button class="btn btn-gold" id="btn-detail-edit" type="button">Edit Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT GAME -->
+    <div class="modal-overlay" id="modal-game-form">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="game-form-title">Add Game</div>
+                <button class="btn btn-outline btn-sm" data-close-modal="modal-game-form" type="button">✕ Close</button>
+            </div>
+            <form id="game-form">
+                <input type="hidden" id="gf-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="gf-sport">Sport</label>
+                        <select id="gf-sport" class="form-control" required>
+                            <option value="Football">Football</option>
+                            <option value="Hockey">Hockey</option>
+                            <option value="Soccer">Soccer</option>
+                            <option value="Basketball">Basketball</option>
+                            <option value="Volleyball">Volleyball</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gf-category">Category</label>
+                        <select id="gf-category" class="form-control" required>
+                            <option value="Atome">Atome</option>
+                            <option value="Benjamin">Benjamin</option>
+                            <option value="Cadet">Cadet</option>
+                            <option value="Juvénile">Juvénile</option>
+                            <option value="M11">M11</option>
+                            <option value="M13">M13</option>
+                            <option value="M15">M15</option>
+                            <option value="M17">M17</option>
+                            <option value="M18">M18</option>
+                            <option value="Open">Open</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gf-division">Division (optional)</label>
+                        <input type="text" id="gf-division" class="form-control" placeholder="e.g. D1, D2, D3, D4">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gf-date">Date</label>
+                        <input type="date" id="gf-date" class="form-control" required>
+                    </div>
+                    <div class="form-group full">
+                        <label class="form-label" for="gf-opponent">Opponent</label>
+                        <input type="text" id="gf-opponent" class="form-control" placeholder="e.g. Collège Saint-Bernard" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gf-ssj-score">Vert et Or Score</label>
+                        <input type="number" id="gf-ssj-score" class="form-control" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gf-opp-score">Opponent Score</label>
+                        <input type="number" id="gf-opp-score" class="form-control" min="0" value="0" required>
+                    </div>
+                    <div class="form-group full">
+                        <label class="form-label" for="gf-notes">Notes (optional)</label>
+                        <textarea id="gf-notes" class="form-control" rows="2" placeholder="Venue, highlights, RSEQ game #..."></textarea>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; margin:16px 0 8px;">
+                    <span class="form-label" style="color:var(--gold-bright);">Scoring Log (Who Scored)</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-add-scorer-row">+ Add Scorer</button>
+                </div>
+                <div class="scorer-rows" id="gf-scorer-rows"></div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close-modal="modal-game-form">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Save Game</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD PLAYER -->
+    <div class="modal-overlay" id="modal-player-form">
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+                <div class="modal-title">Add Player</div>
+                <button class="btn btn-outline btn-sm" data-close-modal="modal-player-form" type="button">✕ Close</button>
+            </div>
+            <form id="player-form">
+                <div class="form-grid" style="grid-template-columns:1fr;">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <div id="pf-avatar-preview" class="avatar avatar-lg">?</div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <label class="btn btn-outline btn-sm" for="pf-photo-input" style="cursor:pointer;">Upload Photo</label>
+                            <input type="file" id="pf-photo-input" accept="image/*" class="hidden">
+                            <button type="button" class="btn btn-danger btn-sm" id="pf-remove-photo">Remove Photo</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pf-name">Player Name</label>
+                        <input type="text" id="pf-name" class="form-control" placeholder="e.g. Olivier Boisvert" required>
+                    </div>
+                    <div class="form-grid" style="margin-bottom:0;">
+                        <div class="form-group">
+                            <label class="form-label" for="pf-jersey">Jersey #</label>
+                            <input type="text" id="pf-jersey" class="form-control" placeholder="e.g. 1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pf-position">Position</label>
+                            <input type="text" id="pf-position" class="form-control" placeholder="e.g. WR, RB, QB">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pf-category">Category</label>
+                        <select id="pf-category" class="form-control">
+                            <option value="">Any / Unspecified</option>
+                            <option value="Atome">Atome</option>
+                            <option value="Benjamin">Benjamin</option>
+                            <option value="Cadet">Cadet</option>
+                            <option value="Juvénile">Juvénile</option>
+                            <option value="M11">M11</option>
+                            <option value="M13">M13</option>
+                            <option value="M15">M15</option>
+                            <option value="M17">M17</option>
+                            <option value="M18">M18</option>
+                            <option value="Open">Open</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" data-close-modal="modal-player-form">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Save Player</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- MODAL: INSTALL APP INSTRUCTIONS -->
+    <div class="modal-overlay" id="modal-install">
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+                <div class="modal-title">📲 Install Vert et Or App</div>
+                <button class="btn btn-outline btn-sm" data-close-modal="modal-install" type="button">✕ Close</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px; font-size:14px; color:#e2e8f0;">
+                <p>You can install this tracker directly onto your phone or computer home screen so it opens fullscreen like a native app and works offline:</p>
+                <div style="padding:12px; border-radius:10px; background:rgba(0,0,0,0.35); border:1px solid rgba(212,175,55,0.25);">
+                    <strong style="color:var(--gold-bright);">iPhone / iPad (Safari):</strong><br>
+                    1. Open this file in Safari.<br>
+                    2. Tap the <strong>Share</strong> button (square with arrow up).<br>
+                    3. Scroll down and tap <strong>Add to Home Screen</strong>.
+                </div>
+                <div style="padding:12px; border-radius:10px; background:rgba(0,0,0,0.35); border:1px solid rgba(212,175,55,0.25);">
+                    <strong style="color:var(--gold-bright);">Android (Chrome):</strong><br>
+                    1. Open in Chrome.<br>
+                    2. Tap the <strong>⋮ Menu</strong> (top right).<br>
+                    3. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+                </div>
+                <div style="padding:12px; border-radius:10px; background:rgba(0,0,0,0.35); border:1px solid rgba(212,175,55,0.25);">
+                    <strong style="color:var(--gold-bright);">Windows / Mac (Chrome or Edge):</strong><br>
+                    Click the <strong>Install</strong> icon inside the address bar on the right.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gold" data-close-modal="modal-install" type="button">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const STORAGE_GAMES = "ssj_vert_et_or_games_v4";
+            const STORAGE_PLAYERS = "ssj_vert_et_or_players_v3";
+
+            const SPORTS = ["All", "Football", "Hockey", "Soccer", "Basketball", "Volleyball"];
+            const RESULTS = ["All", "Wins", "Losses"];
+            const CATEGORIES = ["All", "Atome", "Benjamin", "Cadet", "Juvénile", "M13", "M15", "M18", "Open"];
+
+            const RSEQ_GAMES = [
+                {
+                    id: "rseq_j201",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-08-28",
+                    opponent: "Académie les Estacades",
+                    ssjScore: 16,
+                    oppScore: 14,
+                    notes: "RSEQ Regular Season (J201) • Stade Gilles-Doucet",
+                    scorers: [
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Season Leader (6 TDs)" },
+                        { name: "Léo Massicotte", type: "Field Goal", time: "Kick" }
+                    ]
+                },
+                {
+                    id: "rseq_j209",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-09-04",
+                    opponent: "Collège Jean-Eudes",
+                    ssjScore: 18,
+                    oppScore: 0,
+                    notes: "RSEQ Regular Season (J209) • Shutout at Stade Gilles-Doucet",
+                    scorers: [
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Season Leader (6 Rec TDs)" },
+                        { name: "Léo Massicotte", type: "Convert", time: "Kick" }
+                    ]
+                },
+                {
+                    id: "rseq_j212",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-09-11",
+                    opponent: "É. sec. Dalbé-Viau",
+                    ssjScore: 16,
+                    oppScore: 14,
+                    notes: "RSEQ Regular Season (J212) • Away win",
+                    scorers: [
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" },
+                        { name: "Christopher Trottier", type: "Touchdown", time: "Rec" }
+                    ]
+                },
+                {
+                    id: "rseq_j219",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-09-19",
+                    opponent: "Collège Laval",
+                    ssjScore: 35,
+                    oppScore: 7,
+                    notes: "RSEQ Regular Season (J219) • Stade Gilles-Doucet",
+                    scorers: [
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Rec" },
+                        { name: "Anthony Guévin", type: "Touchdown", time: "Rec" },
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" }
+                    ]
+                },
+                {
+                    id: "rseq_j223",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-09-26",
+                    opponent: "É. sec. Roger-Comtois",
+                    ssjScore: 27,
+                    oppScore: 0,
+                    notes: "RSEQ Regular Season (J223) • Shutout at Saint-Jean-Eudes",
+                    scorers: [
+                        { name: "Thomas Grosleau", type: "Touchdown", time: "Run" },
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Rec" }
+                    ]
+                },
+                {
+                    id: "rseq_j228",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-10-09",
+                    opponent: "Poly. Deux-Montagnes",
+                    ssjScore: 6,
+                    oppScore: 0,
+                    notes: "RSEQ Regular Season (J228) • Win by forfeit (fo)",
+                    scorers: []
+                },
+                {
+                    id: "rseq_j231",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-10-16",
+                    opponent: "Collège de Lévis",
+                    ssjScore: 36,
+                    oppScore: 0,
+                    notes: "RSEQ Regular Season (J231) • Shutout at Stade Gilles-Doucet",
+                    scorers: [
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Rec" },
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" },
+                        { name: "Arnaud Sicard", type: "Touchdown", time: "Run" }
+                    ]
+                },
+                {
+                    id: "rseq_j238",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-10-23",
+                    opponent: "É. sec. du Triolet",
+                    ssjScore: 36,
+                    oppScore: 0,
+                    notes: "RSEQ Regular Season (J238) • Shutout at Stade RBC",
+                    scorers: [
+                        { name: "Anthony Guévin", type: "Touchdown", time: "Rec" },
+                        { name: "Christopher Trottier", type: "Touchdown", time: "Rec" },
+                        { name: "Thomas Grosleau", type: "Touchdown", time: "Run" }
+                    ]
+                },
+                {
+                    id: "rseq_j244",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-10-31",
+                    opponent: "Collège St-Jean-Vianney",
+                    ssjScore: 7,
+                    oppScore: 17,
+                    notes: "RSEQ Regular Season (J244) • Only loss of the season",
+                    scorers: [
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" }
+                    ]
+                },
+                {
+                    id: "rseq_sj204",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-11-14",
+                    opponent: "Collège de Lévis",
+                    ssjScore: 38,
+                    oppScore: 30,
+                    notes: "RSEQ Demi-finale (SJ204) • Stade Gilles-Doucet",
+                    scorers: [
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Rec" },
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" },
+                        { name: "Léo Massicotte", type: "Field Goal", time: "Kick" }
+                    ]
+                },
+                {
+                    id: "rseq_sj206",
+                    sport: "Football",
+                    category: "Juvénile",
+                    division: "D2",
+                    date: "2026-11-22",
+                    opponent: "Collège St-Jean-Vianney",
+                    ssjScore: 21,
+                    oppScore: 17,
+                    notes: "Bol d'Or Finale (SJ206) • Stade Diablos • CHAMPIONS!",
+                    scorers: [
+                        { name: "Olivier Boisvert", type: "Touchdown", time: "Rec" },
+                        { name: "Noah Dehoule", type: "Touchdown", time: "Run" },
+                        { name: "Léo Massicotte", type: "Convert", time: "Kick" }
+                    ]
+                }
+            ];
+
+            const RSEQ_PLAYERS = {
+                "luka mailly": { name: "Luka Mailly", jersey: "7", position: "QB", category: "Juvénile", photo: "" },
+                "olivier boisvert": { name: "Olivier Boisvert", jersey: "1", position: "WR", category: "Juvénile", photo: "" },
+                "noah dehoule": { name: "Noah Dehoule", jersey: "4", position: "RB", category: "Juvénile", photo: "" },
+                "anthony guévin": { name: "Anthony Guévin", jersey: "6", position: "WR", category: "Juvénile", photo: "" },
+                "christopher trottier": { name: "Christopher Trottier", jersey: "3", position: "WR", category: "Juvénile", photo: "" },
+                "thomas grosleau": { name: "Thomas Grosleau", jersey: "11", position: "RB", category: "Juvénile", photo: "" },
+                "arnaud sicard": { name: "Arnaud Sicard", jersey: "21", position: "RB", category: "Juvénile", photo: "" },
+                "léo massicotte": { name: "Léo Massicotte", jersey: "89", position: "K/WR", category: "Juvénile", photo: "" },
+                "antoine st-onge": { name: "Antoine St-Onge", jersey: "8", position: "DEF", category: "Juvénile", photo: "" }
+            };
+
+            let state = {
+                games: [],
+                players: {},
+                filters: { search: "", sport: "All", result: "All", category: "All" },
+                lbFilters: { sport: "All", category: "All" },
+                playerSearch: "",
+                activeGameId: null,
+                tempPlayerPhoto: ""
+            };
+
+            function safeGet(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function safeSet(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    showToast("Storage full — consider removing large photos.");
+                }
+            }
+
+            function normalizeName(name) {
+                return String(name || "").trim().toLowerCase();
+            }
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function getInitials(name) {
+                const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+                if (!parts.length) return "?";
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            function renderAvatarHtml(name, extraClass) {
+                const key = normalizeName(name);
+                const player = state.players[key];
+                const cls = "avatar " + (extraClass || "");
+                if (player && player.photo) {
+                    return '<span class="' + cls + '" title="' + escapeHtml(name) + '"><img src="' + player.photo + '" alt="' + escapeHtml(name) + '"></span>';
+                }
+                return '<span class="' + cls + '" title="' + escapeHtml(name) + '">' + escapeHtml(getInitials(name)) + '</span>';
+            }
+
+            function getGameResult(g) {
+                if (Number(g.ssjScore) > Number(g.oppScore)) return "win";
+                if (Number(g.ssjScore) < Number(g.oppScore)) return "loss";
+                return "tie";
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById("toast");
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+            }
+
+            function compressImageFile(file, callback) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const size = 160;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext("2d");
+                        const minSide = Math.min(img.width, img.height);
+                        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+                        try { callback(canvas.toDataURL("image/jpeg", 0.78)); } catch (err) { callback(""); }
+                    };
+                    img.onerror = function () { showToast("Could not load image file."); };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add("open");
+            }
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("open");
+            }
+
+            function loadData() {
+                const savedGames = safeGet(STORAGE_GAMES, null);
+                const savedPlayers = safeGet(STORAGE_PLAYERS, null);
+                state.games = Array.isArray(savedGames) ? savedGames : RSEQ_GAMES.slice();
+                state.players = (savedPlayers && typeof savedPlayers === "object") ? savedPlayers : Object.assign({}, RSEQ_PLAYERS);
+                if (!savedGames) safeSet(STORAGE_GAMES, state.games);
+                if (!savedPlayers) safeSet(STORAGE_PLAYERS, state.players);
+            }
+
+            function saveGames() { safeSet(STORAGE_GAMES, state.games); }
+            function savePlayers() { safeSet(STORAGE_PLAYERS, state.players); }
+
+            function buildFilterPills() {
+                const build = function (containerId, list, filterKey) {
+                    const container = document.getElementById(containerId);
+                    if (!container) return;
+                    const label = container.querySelector(".filter-row-label");
+                    container.innerHTML = "";
+                    if (label) container.appendChild(label);
+                    list.forEach(function (val) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "pill" + (state.filters[filterKey] === val ? " active" : "");
+                        btn.textContent = val;
+                        btn.addEventListener("click", function () {
+                            state.filters[filterKey] = val;
+                            buildFilterPills();
+                            renderScoreboard();
+                        });
+                        container.appendChild(btn);
+                    });
+                };
+                build("filter-sport", SPORTS, "sport");
+                build("filter-result", RESULTS, "result");
+                build("filter-category", CATEGORIES, "category");
+            }
+
+            function populateLeaderboardDropdowns() {
+                const sSel = document.getElementById("lb-sport");
+                const cSel = document.getElementById("lb-category");
+                if (sSel && !sSel.options.length) {
+                    SPORTS.forEach(function (s) {
+                        const opt = document.createElement("option");
+                        opt.value = s;
+                        opt.textContent = s === "All" ? "All Sports" : s;
+                        sSel.appendChild(opt);
+                    });
+                }
+                if (cSel && !cSel.options.length) {
+                    CATEGORIES.forEach(function (c) {
+                        const opt = document.createElement("option");
+                        opt.value = c;
+                        opt.textContent = c === "All" ? "All Categories" : c;
+                        cSel.appendChild(opt);
+                    });
+                }
+            }
+
+            function renderScoreboard() {
+                const games = state.games.slice().sort(function (a, b) {
+                    return String(b.date || "").localeCompare(String(a.date || ""));
+                });
+
+                let wins = 0, losses = 0, pts = 0;
+                games.forEach(function (g) {
+                    const r = getGameResult(g);
+                    if (r === "win") wins++;
+                    else if (r === "loss") losses++;
+                    pts += Number(g.ssjScore) || 0;
+                });
+
+                document.getElementById("stat-total-games").textContent = games.length;
+                document.getElementById("stat-wins").textContent = wins;
+                document.getElementById("stat-losses").textContent = losses;
+                document.getElementById("stat-points").textContent = pts;
+
+                const q = state.filters.search.trim().toLowerCase();
+                const filtered = games.filter(function (g) {
+                    if (state.filters.sport !== "All" && g.sport !== state.filters.sport) return false;
+                    if (state.filters.category !== "All" && g.category !== state.filters.category) return false;
+                    const res = getGameResult(g);
+                    if (state.filters.result === "Wins" && res !== "win") return false;
+                    if (state.filters.result === "Losses" && res !== "loss") return false;
+                    if (q) {
+                        const inMeta = (g.opponent + " " + g.sport + " " + g.category + " " + (g.division || "")).toLowerCase().includes(q);
+                        const inScorers = (g.scorers || []).some(function (s) { return String(s.name || "").toLowerCase().includes(q); });
+                        if (!inMeta && !inScorers) return false;
+                    }
+                    return true;
+                });
+
+                const grid = document.getElementById("games-grid");
+                if (!filtered.length) {
+                    grid.innerHTML = '<div class="glass-card empty-state" style="grid-column:1/-1;">No games match your filters yet. Try clearing filters or click <strong>+ Add Game</strong>.</div>';
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(function (g) {
+                    const res = getGameResult(g);
+                    const resLabel = res === "win" ? "WIN" : (res === "loss" ? "LOSS" : "TIE");
+                    const resClass = res === "win" ? "badge-win" : (res === "loss" ? "badge-loss" : "badge-tie");
+                    const catText = g.category + (g.division ? " " + g.division : "");
+                    const uniqueNames = [];
+                    (g.scorers || []).forEach(function (s) {
+                        if (s.name && uniqueNames.indexOf(s.name) === -1) uniqueNames.push(s.name);
+                    });
+                    const avatarHtml = uniqueNames.slice(0, 4).map(function (n) { return renderAvatarHtml(n, "avatar-sm"); }).join("");
+                    const scorerLabel = uniqueNames.length
+                        ? uniqueNames.slice(0, 2).join(", ") + (uniqueNames.length > 2 ? " +" + (uniqueNames.length - 2) : "")
+                        : "No scorers logged";
+
+                    return (
+                        '<article class="glass-card game-card" data-game-id="' + escapeHtml(g.id) + '">' +
+                            '<div class="game-card-top">' +
+                                '<div class="badges">' +
+                                    '<span class="badge badge-sport">' + escapeHtml(g.sport) + '</span>' +
+                                    '<span class="badge badge-cat">' + escapeHtml(catText) + '</span>' +
+                                '</div>' +
+                                '<span class="badge ' + resClass + '">' + resLabel + '</span>' +
+                            '</div>' +
+                            '<div class="scoreboard-line">' +
+                                '<div class="team-side"><span class="team-name ssj">Vert et Or</span><span class="game-date">' + escapeHtml(g.date || "") + '</span></div>' +
+                                '<div class="score-center"><span>' + escapeHtml(g.ssjScore) + '</span><span class="score-dash">-</span><span>' + escapeHtml(g.oppScore) + '</span></div>' +
+                                '<div class="team-side right"><span class="team-name">' + escapeHtml(g.opponent) + '</span><span class="game-date">Final</span></div>' +
+                            '</div>' +
+                            '<div class="scorers-preview">' +
+                                '<div class="avatar-stack">' + avatarHtml + '</div>' +
+                                '<span class="scorers-count-text">' + escapeHtml(scorerLabel) + '</span>' +
+                            '</div>' +
+                        '</article>'
+                    );
+                }).join("");
+
+                grid.querySelectorAll(".game-card").forEach(function (card) {
+                    card.addEventListener("click", function () { openDetailModal(card.getAttribute("data-game-id")); });
+                });
+            }
+
+            function openDetailModal(gameId) {
+                const g = state.games.find(function (x) { return x.id === gameId; });
+                if (!g) return;
+                state.activeGameId = g.id;
+                const res = getGameResult(g);
+                const resLabel = res === "win" ? "WIN" : (res === "loss" ? "LOSS" : "TIE");
+                const resClass = res === "win" ? "badge-win" : (res === "loss" ? "badge-loss" : "badge-tie");
+                const catText = g.category + (g.division ? " " + g.division : "");
+
+                document.getElementById("detail-title").textContent = "Vert et Or vs " + g.opponent;
+                document.getElementById("detail-subtitle").textContent = g.sport + " • " + catText + " • " + g.date;
+
+                const scorersHtml = (g.scorers && g.scorers.length)
+                    ? g.scorers.map(function (s) {
+                        return (
+                            '<div class="detail-log-item">' +
+                                '<div style="display:flex; align-items:center; gap:10px;">' +
+                                    renderAvatarHtml(s.name) +
+                                    '<div><div style="font-weight:700; color:#fff;">' + escapeHtml(s.name) + '</div>' +
+                                    '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(s.type || "Score") + '</div></div>' +
+                                '</div>' +
+                                '<span class="badge badge-cat">' + escapeHtml(s.time || "—") + '</span>' +
+                            '</div>'
+                        );
+                    }).join("")
+                    : '<div class="empty-state" style="padding:18px;">No scoring plays recorded for this game.</div>';
+
+                document.getElementById("detail-body").innerHTML =
+                    '<div class="scoreboard-line" style="margin-bottom:16px;">' +
+                        '<div class="team-side"><span class="team-name ssj" style="font-size:16px;">Vert et Or</span><span class="badge ' + resClass + '" style="margin-top:4px; width:fit-content;">' + resLabel + '</span></div>' +
+                        '<div class="score-center" style="font-size:32px;"><span>' + escapeHtml(g.ssjScore) + '</span><span class="score-dash">-</span><span>' + escapeHtml(g.oppScore) + '</span></div>' +
+                        '<div class="team-side right"><span class="team-name" style="font-size:16px;">' + escapeHtml(g.opponent) + '</span><span class="game-date">Final</span></div>' +
+                    '</div>' +
+                    (g.notes ? '<p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;"><strong>Notes:</strong> ' + escapeHtml(g.notes) + '</p>' : '') +
+                    '<div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--gold-bright); margin-bottom:8px;">Play-by-Play Scoring Log</div>' +
+                    scorersHtml;
+
+                openModal("modal-detail");
+            }
+
+            function addScorerRow(data) {
+                const container = document.getElementById("gf-scorer-rows");
+                const row = document.createElement("div");
+                row.className = "scorer-row";
+                const nameVal = (data && data.name) ? data.name : "";
+                const typeVal = (data && data.type) ? data.type : "Touchdown";
+                const timeVal = (data && data.time) ? data.time : "";
+                const rowId = "sr-file-" + Math.random().toString(36).slice(2, 9);
+
+                row.innerHTML =
+                    '<label class="photo-btn" for="' + rowId + '" title="Upload player photo">' +
+                        '<span class="sr-avatar">' + renderAvatarHtml(nameVal || "?") + '</span>' +
+                        '<span class="photo-btn-cam">📷</span>' +
+                        '<input type="file" id="' + rowId + '" accept="image/*" class="hidden sr-file">' +
+                    '</label>' +
+                    '<input type="text" class="form-control sr-name" placeholder="Scorer name" value="' + escapeHtml(nameVal) + '">' +
+                    '<input type="text" class="form-control sr-detail" placeholder="Type (e.g. Touchdown, Goal)" value="' + escapeHtml(typeVal) + '">' +
+                    '<input type="text" class="form-control sr-time" placeholder="Time/Qtr" value="' + escapeHtml(timeVal) + '">' +
+                    '<button type="button" class="btn btn-danger btn-sm sr-remove" title="Remove">✕</button>';
+
+                const nameInput = row.querySelector(".sr-name");
+                const avatarWrap = row.querySelector(".sr-avatar");
+                const fileInput = row.querySelector(".sr-file");
+
+                nameInput.addEventListener("input", function () {
+                    avatarWrap.innerHTML = renderAvatarHtml(nameInput.value || "?");
+                });
+
+                fileInput.addEventListener("change", function () {
+                    const file = fileInput.files && fileInput.files[0];
+                    const pName = nameInput.value.trim();
+                    if (!file) return;
+                    if (!pName) {
+                        showToast("Enter the scorer's name before uploading a photo.");
+                        fileInput.value = "";
+                        return;
+                    }
+                    compressImageFile(file, function (dataUrl) {
+                        if (!dataUrl) return;
+                        const key = normalizeName(pName);
+                        const existing = state.players[key] || { name: pName, jersey: "", position: "", category: "" };
+                        existing.name = pName;
+                        existing.photo = dataUrl;
+                        state.players[key] = existing;
+                        savePlayers();
+                        avatarWrap.innerHTML = renderAvatarHtml(pName);
+                        showToast("Photo saved for " + pName);
+                    });
+                });
+
+                row.querySelector(".sr-remove").addEventListener("click", function () { row.remove(); });
+                container.appendChild(row);
+            }
+
+            function openGameForm(game) {
+                const isEdit = !!game;
+                document.getElementById("game-form-title").textContent = isEdit ? "Edit Game" : "Add Game";
+                document.getElementById("gf-id").value = isEdit ? game.id : "";
+                document.getElementById("gf-sport").value = isEdit ? game.sport : "Football";
+                document.getElementById("gf-category").value = isEdit ? game.category : "Juvénile";
+                document.getElementById("gf-division").value = isEdit ? (game.division || "") : "";
+                document.getElementById("gf-date").value = isEdit ? game.date : new Date().toISOString().slice(0, 10);
+                document.getElementById("gf-opponent").value = isEdit ? game.opponent : "";
+                document.getElementById("gf-ssj-score").value = isEdit ? game.ssjScore : 0;
+                document.getElementById("gf-opp-score").value = isEdit ? game.oppScore : 0;
+                document.getElementById("gf-notes").value = isEdit ? (game.notes || "") : "";
+
+                const rows = document.getElementById("gf-scorer-rows");
+                rows.innerHTML = "";
+                if (isEdit && game.scorers && game.scorers.length) {
+                    game.scorers.forEach(addScorerRow);
+                } else {
+                    addScorerRow({ type: "Touchdown" });
+                }
+                openModal("modal-game-form");
+            }
+
+            function renderLeaderboard() {
+                const sport = state.lbFilters.sport;
+                const cat = state.lbFilters.category;
+                const map = {};
+
+                state.games.forEach(function (g) {
+                    if (sport !== "All" && g.sport !== sport) return;
+                    if (cat !== "All" && g.category !== cat) return;
+                    (g.scorers || []).forEach(function (s) {
+                        const rawName = String(s.name || "").trim();
+                        if (!rawName) return;
+                        const key = normalizeName(rawName);
+                        if (!map[key]) map[key] = { name: rawName, total: 0, types: {} };
+                        map[key].total++;
+                        const t = (s.type || "Score").trim();
+                        map[key].types[t] = (map[key].types[t] || 0) + 1;
+                    });
+                });
+
+                const ranked = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+                    return b.total - a.total || a.name.localeCompare(b.name);
+                });
+
+                document.getElementById("lb-count").textContent = ranked.length + (ranked.length === 1 ? " player ranked" : " players ranked");
+                const list = document.getElementById("leaderboard-list");
+
+                if (!ranked.length) {
+                    list.innerHTML = '<div class="glass-card empty-state">No scoring stats found for the selected filters.</div>';
+                    return;
+                }
+
+                list.innerHTML = ranked.map(function (p, idx) {
+                    const key = normalizeName(p.name);
+                    const metaObj = state.players[key];
+                    const metaParts = [];
+                    if (metaObj && metaObj.jersey) metaParts.push("#" + metaObj.jersey);
+                    if (metaObj && metaObj.position) metaParts.push(metaObj.position);
+                    if (metaObj && metaObj.category) metaParts.push(metaObj.category);
+                    const rankClass = idx === 0 ? "rank-1" : (idx === 1 ? "rank-2" : (idx === 2 ? "rank-3" : ""));
+                    const chips = Object.keys(p.types).map(function (t) {
+                        return '<span class="stat-chip">' + p.types[t] + " " + escapeHtml(t) + '</span>';
+                    }).join("");
+
+                    return (
+                        '<div class="leader-row">' +
+                            '<div class="leader-left">' +
+                                '<span class="rank-badge ' + rankClass + '">' + (idx + 1) + '</span>' +
+                                renderAvatarHtml(p.name) +
+                                '<div><div class="leader-name">' + escapeHtml(p.name) + '</div>' +
+                                '<div class="leader-meta">' + escapeHtml(metaParts.join(" • ") || "Vert et Or Athlete") + '</div></div>' +
+                            '</div>' +
+                            '<div class="leader-stats">' + chips + '<span class="stat-chip total">' + p.total + ' Total</span></div>' +
+                        '</div>'
+                    );
+                }).join("");
+            }
+
+            function renderPlayers() {
+                const map = {};
+                Object.keys(state.players).forEach(function (k) { map[k] = Object.assign({}, state.players[k]); });
+                state.games.forEach(function (g) {
+                    (g.scorers || []).forEach(function (s) {
+                        const raw = String(s.name || "").trim();
+                        if (!raw) return;
+                        const k = normalizeName(raw);
+                        if (!map[k]) map[k] = { name: raw, jersey: "", position: "", category: g.category || "", photo: "" };
+                    });
+                });
+
+                const q = state.playerSearch.trim().toLowerCase();
+                const list = Object.keys(map).map(function (k) { return map[k]; }).filter(function (p) {
+                    if (!q) return true;
+                    return (p.name + " " + (p.jersey || "") + " " + (p.position || "") + " " + (p.category || "")).toLowerCase().includes(q);
+                }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+                const grid = document.getElementById("roster-grid");
+                if (!list.length) {
+                    grid.innerHTML = '<div class="glass-card empty-state" style="grid-column:1/-1;">No players found.</div>';
+                    return;
+                }
+
+                grid.innerHTML = list.map(function (p) {
+                    const key = normalizeName(p.name);
+                    const fileId = "roster-photo-" + key.replace(/[^a-z0-9]/g, "_");
+                    const meta = [p.jersey ? "#" + p.jersey : "", p.position || "", p.category || ""].filter(Boolean).join(" • ") || "Vert et Or Athlete";
+                    const hasPhoto = !!p.photo;
+
+                    return (
+                        '<div class="glass-card player-card">' +
+                            '<div class="player-card-head">' +
+                                renderAvatarHtml(p.name, "avatar-lg") +
+                                '<div style="min-width:0;">' +
+                                    '<div style="font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(p.name) + '</div>' +
+                                    '<div style="font-size:12px; color:var(--text-muted);">' + escapeHtml(meta) + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="player-card-actions">' +
+                                '<label class="btn btn-outline btn-sm" for="' + fileId + '" style="cursor:pointer;">' + (hasPhoto ? "Change Photo" : "Upload Photo") + '</label>' +
+                                '<input type="file" id="' + fileId + '" accept="image/*" class="hidden roster-file" data-player-name="' + escapeHtml(p.name) + '">' +
+                                (hasPhoto ? '<button type="button" class="btn btn-danger btn-sm roster-remove-photo" data-player-name="' + escapeHtml(p.name) + '">Remove</button>' : '') +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+
+                grid.querySelectorAll(".roster-file").forEach(function (inp) {
+                    inp.addEventListener("change", function () {
+                        const file = inp.files && inp.files[0];
+                        const pName = inp.getAttribute("data-player-name");
+                        if (!file || !pName) return;
+                        compressImageFile(file, function (dataUrl) {
+                            if (!dataUrl) return;
+                            const k = normalizeName(pName);
+                            const existing = state.players[k] || { name: pName, jersey: "", position: "", category: "" };
+                            existing.name = pName;
+                            existing.photo = dataUrl;
+                            state.players[k] = existing;
+                            savePlayers();
+                            renderPlayers();
+                            renderScoreboard();
+                            renderLeaderboard();
+                            showToast("Updated photo for " + pName);
+                        });
+                    });
+                });
+
+                grid.querySelectorAll(".roster-remove-photo").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const pName = btn.getAttribute("data-player-name");
+                        const k = normalizeName(pName);
+                        if (state.players[k]) {
+                            state.players[k].photo = "";
+                            savePlayers();
+                            renderPlayers();
+                            renderScoreboard();
+                            renderLeaderboard();
+                            showToast("Removed photo for " + pName);
+                        }
+                    });
+                });
+            }
+
+            function initEvents() {
+                document.querySelectorAll(".tab-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const target = btn.getAttribute("data-tab");
+                        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+                        document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+                        btn.classList.add("active");
+                        const panel = document.getElementById("tab-" + target);
+                        if (panel) panel.classList.add("active");
+                        if (target === "leaderboard") renderLeaderboard();
+                        if (target === "players") renderPlayers();
+                    });
+                });
+
+                document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+                    btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close-modal")); });
+                });
+                document.querySelectorAll(".modal-overlay").forEach(function (ov) {
+                    ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open"); });
+                });
+
+                document.getElementById("search-input").addEventListener("input", function (e) {
+                    state.filters.search = e.target.value;
+                    renderScoreboard();
+                });
+                document.getElementById("lb-sport").addEventListener("change", function (e) {
+                    state.lbFilters.sport = e.target.value;
+                    renderLeaderboard();
+                });
+                document.getElementById("lb-category").addEventListener("change", function (e) {
+                    state.lbFilters.category = e.target.value;
+                    renderLeaderboard();
+                });
+                document.getElementById("player-search").addEventListener("input", function (e) {
+                    state.playerSearch = e.target.value;
+                    renderPlayers();
+                });
+
+                document.getElementById("btn-open-add-game").addEventListener("click", function () { openGameForm(null); });
+                document.getElementById("btn-add-scorer-row").addEventListener("click", function () { addScorerRow({ type: "Touchdown" }); });
+
+                document.getElementById("btn-detail-edit").addEventListener("click", function () {
+                    const g = state.games.find(function (x) { return x.id === state.activeGameId; });
+                    if (!g) return;
+                    closeModal("modal-detail");
+                    openGameForm(g);
+                });
+                document.getElementById("btn-detail-delete").addEventListener("click", function () {
+                    state.games = state.games.filter(function (x) { return x.id !== state.activeGameId; });
+                    saveGames();
+                    closeModal("modal-detail");
+                    renderScoreboard();
+                    renderLeaderboard();
+                    showToast("Game deleted.");
+                });
+
+                document.getElementById("game-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const id = document.getElementById("gf-id").value || ("g_" + Date.now());
+                    const scorers = [];
+                    document.querySelectorAll("#gf-scorer-rows .scorer-row").forEach(function (row) {
+                        const name = row.querySelector(".sr-name").value.trim();
+                        const type = row.querySelector(".sr-detail").value.trim();
+                        const time = row.querySelector(".sr-time").value.trim();
+                        if (name) scorers.push({ name: name, type: type || "Score", time: time });
+                    });
+
+                    const gameObj = {
+                        id: id,
+                        sport: document.getElementById("gf-sport").value,
+                        category: document.getElementById("gf-category").value,
+                        division: document.getElementById("gf-division").value.trim(),
+                        date: document.getElementById("gf-date").value,
+                        opponent: document.getElementById("gf-opponent").value.trim(),
+                        ssjScore: Number(document.getElementById("gf-ssj-score").value) || 0,
+                        oppScore: Number(document.getElementById("gf-opp-score").value) || 0,
+                        notes: document.getElementById("gf-notes").value.trim(),
+                        scorers: scorers
+                    };
+
+                    const idx = state.games.findIndex(function (x) { return x.id === id; });
+                    if (idx >= 0) state.games[idx] = gameObj;
+                    else state.games.unshift(gameObj);
+
+                    saveGames();
+                    closeModal("modal-game-form");
+                    renderScoreboard();
+                    renderLeaderboard();
+                    renderPlayers();
+                    showToast(idx >= 0 ? "Game updated!" : "Game added!");
+                });
+
+                document.getElementById("btn-open-add-player").addEventListener("click", function () {
+                    state.tempPlayerPhoto = "";
+                    document.getElementById("pf-name").value = "";
+                    document.getElementById("pf-jersey").value = "";
+                    document.getElementById("pf-position").value = "";
+                    document.getElementById("pf-category").value = "";
+                    document.getElementById("pf-avatar-preview").innerHTML = "?";
+                    openModal("modal-player-form");
+                });
+                document.getElementById("pf-photo-input").addEventListener("change", function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    compressImageFile(file, function (dataUrl) {
+                        if (!dataUrl) return;
+                        state.tempPlayerPhoto = dataUrl;
+                        document.getElementById("pf-avatar-preview").innerHTML = '<img src="' + dataUrl + '" alt="Preview">';
+                    });
+                });
+                document.getElementById("pf-remove-photo").addEventListener("click", function () {
+                    state.tempPlayerPhoto = "";
+                    document.getElementById("pf-avatar-preview").innerHTML = escapeHtml(getInitials(document.getElementById("pf-name").value || "?"));
+                });
+                document.getElementById("player-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const name = document.getElementById("pf-name").value.trim();
+                    if (!name) return;
+                    const key = normalizeName(name);
+                    const existing = state.players[key] || {};
+                    state.players[key] = {
+                        name: name,
+                        jersey: document.getElementById("pf-jersey").value.trim(),
+                        position: document.getElementById("pf-position").value.trim(),
+                        category: document.getElementById("pf-category").value,
+                        photo: state.tempPlayerPhoto || existing.photo || ""
+                    };
+                    savePlayers();
+                    closeModal("modal-player-form");
+                    renderPlayers();
+                    renderScoreboard();
+                    renderLeaderboard();
+                    showToast("Player saved: " + name);
+                });
+
+                document.getElementById("btn-export-json").addEventListener("click", function () {
+                    const payload = JSON.stringify({ games: state.games, players: state.players }, null, 2);
+                    const blob = new Blob([payload], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "vert-et-or-backup.json";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast("Backup exported!");
+                });
+
+                document.getElementById("input-import-json").addEventListener("change", function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        try {
+                            const data = JSON.parse(ev.target.result);
+                            if (Array.isArray(data)) {
+                                state.games = data;
+                            } else if (data && typeof data === "object") {
+                                if (Array.isArray(data.games)) state.games = data.games;
+                                if (data.players && typeof data.players === "object") state.players = data.players;
+                            }
+                            saveGames();
+                            savePlayers();
+                            renderScoreboard();
+                            renderLeaderboard();
+                            renderPlayers();
+                            showToast("Data imported successfully!");
+                        } catch (err) {
+                            showToast("Invalid JSON file.");
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = "";
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                loadData();
+                buildFilterPills();
+                populateLeaderboardDropdowns();
+                initEvents();
+                renderScoreboard();
+                renderLeaderboard();
+                renderPlayers();
+
+                // Register dynamic PWA Web App Manifest
+                try {
+                    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23004d26' stroke='%23d4af37' stroke-width='10'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='72' font-weight='900' fill='%23d4af37' text-anchor='middle'%3EV%26O%3C/text%3E%3C/svg%3E";
+                    const manifest = {
+                        name: "Vert et Or Score Tracker",
+                        short_name: "Vert et Or",
+                        start_url: ".",
+                        display: "standalone",
+                        background_color: "#090d0b",
+                        theme_color: "#004d26",
+                        icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
+                    };
+                    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+                    const link = document.createElement("link");
+                    link.rel = "manifest";
+                    link.href = URL.createObjectURL(manifestBlob);
+                    document.head.appendChild(link);
+                } catch (err) {}
+
+                // Handle Install App prompt
+                let deferredPrompt = null;
+                window.addEventListener("beforeinstallprompt", function (e) {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                });
+
+                const installBtn = document.getElementById("btn-install-app");
+                if (installBtn) {
+                    installBtn.addEventListener("click", function () {
+                        if (deferredPrompt) {
+                            deferredPrompt.prompt();
+                            deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
+                        } else {
+                            openModal("modal-install");
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
